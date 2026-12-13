@@ -41,3 +41,9 @@ def test_confusion_counts():
     y_true = [0, 0, 0, 1, 1, 1, 1]
     y_pred = [0, 0, 1, 0, 0, 1, 1]
     assert ml_utils.confusion_counts(y_true, y_pred) == (2, 1, 2, 2)
+
+
+def test_precision_recall():
+    assert ml_utils.precision_recall([1, 1, 0, 0], [1, 0, 1, 0]) == (0.5, 0.5)
+    assert ml_utils.precision_recall([1, 0], [0, 0]) == (0.0, 0.0)
+    assert ml_utils.precision_recall([0, 0], [1, 0]) == (0.0, 0.0)
