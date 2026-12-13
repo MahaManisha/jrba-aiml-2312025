@@ -63,3 +63,57 @@ def test_split_and_scale():
     assert len(X_te) == 5
     assert X_tr.mean(axis=0) == pytest.approx([0.0, 0.0], abs=1e-9)
     assert not (X_te.mean(axis=0) == pytest.approx([0.0, 0.0], abs=1e-9))
+
+
+def test_clean_customers_preserves_input_and_drops_invalid():
+    raw = prep.load_raw("data/customers.csv")
+    orig = raw.copy()
+    clean = prep.clean_customers(raw)
+    assert raw.equals(orig)
+    assert clean["avg_speed_mbps"].isna().sum() == 31
+    assert set(clean["churned"].unique()) == {0, 1}
+
+
+def test_churn_rate_by_sorted(customers):
+    rates = prep.churn_rate_by(customers, "payment_mode")
+    assert list(rates.index) == sorted(rates.index)
+    assert rates["AutoPay"] == 15.9
+
+
+def test_split_data_stratified_counts(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    assert len(X_train) == 450
+    assert len(X_test) == 150
+    assert int(y_test.sum()) == 40
+
+
+def test_group_report_zero_actual_churners():
+    report = train.group_report([1, 0, 0, 1, 1], [1, 1, 0, 0, 1], ["B", "A", "A", "B", "B"])
+    assert list(report.index) == ["A", "B"]
+    assert report.loc["A", "recall"] == 0.0
+    assert report.loc["B", "recall"] == 0.667
+
+
+def test_tickets_predict_confidence_fallback():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"], df["category"])
+    cat, prob = tickets.predict_ticket(model, "Net not working since morning")
+    assert cat == "no_connection"
+    assert prob >= 0.5
+    low_cat, _ = tickets.predict_ticket(model, "hello")
+    assert low_cat == "needs_human"
+
+
+def test_tickets_top_words():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"], df["category"])
+    words = tickets.top_words(model, "billing", n=5)
+    assert len(words) == 5
+    assert "bill" in words
+
+
+def test_tickets_cli_no_args(capsys):
+    rc = tickets.main([])
+    captured = capsys.readouterr()
+    assert rc == 1
+    assert "Usage: python tickets.py" in captured.err
