@@ -31,3 +31,11 @@ python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+## Commands
+
+| Command | Description |
+| :--- | :--- |
+| `python prep.py` | Clean `data/customers.csv`, print summary stats, and save `out/customers_clean.csv` and `out/eda.png`. |
+| `python train.py` | Train and evaluate churn models, run 5-fold CV, leakage & fairness checks, and save `out/metrics.json`. |
+| `python tickets.py "<ticket text>"` | Classify a support ticket message into a category or route low-confidence text to `needs_human`. |
