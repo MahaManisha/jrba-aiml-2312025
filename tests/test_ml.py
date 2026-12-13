@@ -47,3 +47,9 @@ def test_precision_recall():
     assert ml_utils.precision_recall([1, 1, 0, 0], [1, 0, 1, 0]) == (0.5, 0.5)
     assert ml_utils.precision_recall([1, 0], [0, 0]) == (0.0, 0.0)
     assert ml_utils.precision_recall([0, 0], [1, 0]) == (0.0, 0.0)
+
+
+def test_f1():
+    assert ml_utils.f1(0.8, 0.6) == pytest.approx(0.686, abs=1e-3)
+    assert ml_utils.f1(0.0, 0.0) == 0.0
+    assert ml_utils.f1(0.8, 0.0) == 0.0
