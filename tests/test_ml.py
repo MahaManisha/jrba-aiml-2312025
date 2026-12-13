@@ -53,3 +53,13 @@ def test_f1():
     assert ml_utils.f1(0.8, 0.6) == pytest.approx(0.686, abs=1e-3)
     assert ml_utils.f1(0.0, 0.0) == 0.0
     assert ml_utils.f1(0.8, 0.0) == 0.0
+
+
+def test_split_and_scale():
+    X = [[float(i), float(i * 10)] for i in range(20)]
+    y = [0] * 10 + [1] * 10
+    X_tr, X_te, y_tr, y_te, scaler = ml_utils.split_and_scale(X, y, test_size=0.25, seed=42)
+    assert len(X_tr) == 15
+    assert len(X_te) == 5
+    assert X_tr.mean(axis=0) == pytest.approx([0.0, 0.0], abs=1e-9)
+    assert not (X_te.mean(axis=0) == pytest.approx([0.0, 0.0], abs=1e-9))
